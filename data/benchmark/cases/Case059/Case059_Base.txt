@@ -1,0 +1,140 @@
+-- 
+package BSCU
+public
+	with Agree_Nodes, Base_Types, QS_Properties;
+
+	data ChannelStatus
+	end ChannelStatus;
+
+	data PanelMsg
+	end PanelMsg;
+
+	data SyncMsg
+	end SyncMsg;
+
+	system BSCU
+		features
+			Panel: in data port PanelMsg.PanelMsgImpl;
+			CH1: out data port ChannelStatus.ChannelStatusImpl;
+			CH2: out data port ChannelStatus.ChannelStatusImpl;
+			Pedal: in data port Base_Types::Integer;
+			FailCOM1: in data port Base_Types::Boolean;
+			FailMON1: in data port Base_Types::Boolean;
+			FailCOM2: in data port Base_Types::Boolean;
+			FailMON2: in data port Base_Types::Boolean;
+	end BSCU;
+
+	system COM
+		features
+			Panel: in data port PanelMsg.PanelMsgImpl;
+			CMD: out data port Base_Types::Integer;
+			Pedal: in data port Base_Types::Integer;
+			Fail: in data port Base_Types::Boolean;
+	end COM;
+
+	system MON
+		features
+			Panel: in data port PanelMsg.PanelMsgImpl;
+			CMD_From_COM: in data port Base_Types::Integer;
+			Sync_To: out data port SyncMsg.SyncMsgImpl;
+			Sync_From: in data port SyncMsg.SyncMsgImpl;
+			Status: out data port ChannelStatus.ChannelStatusImpl;
+			Pedal: in data port Base_Types::Integer;
+			Fail: in data port Base_Types::Boolean;
+		properties
+			QS_Properties::Primary_Side => false;
+	end MON;
+
+	data implementation ChannelStatus.ChannelStatusImpl
+		subcomponents
+			Error: data Base_Types::Boolean;
+			Active: data Base_Types::Boolean;
+			Cmd: data Base_Types::Integer;
+	end ChannelStatus.ChannelStatusImpl;
+
+	data implementation PanelMsg.PanelMsgImpl
+		subcomponents
+			MAX: data Base_Types::Boolean;
+			MED: data Base_Types::Boolean;
+			LO: data Base_Types::Boolean;
+	end PanelMsg.PanelMsgImpl;
+
+	data implementation SyncMsg.SyncMsgImpl
+		subcomponents
+			Active: data Base_Types::Boolean;
+			Error: data Base_Types::Boolean;
+	end SyncMsg.SyncMsgImpl;
+
+	system implementation BSCU.BSCU_Impl
+		subcomponents
+			COM1: system COM {
+				QS_Properties::Clock_Name => "COM1";
+			};
+			MON1: system MON {
+				QS_Properties::Clock_Name => "MON1";
+				QS_Properties::Primary_Side => true;
+			};
+			COM2: system COM {
+				QS_Properties::Clock_Name => "COM2";
+			};
+			MON2: system MON {
+				QS_Properties::Clock_Name => "MON2";
+				QS_Properties::Primary_Side => false;
+			};
+		connections
+			panel_to_COM1: port Panel -> COM1.Panel {
+				Timing => immediate;
+			};
+			COM1_to_MON1: port COM1.CMD -> MON1.CMD_From_COM {
+				Timing => immediate;
+			};
+			pedal_to_COM1: port Pedal -> COM1.Pedal {
+				Timing => immediate;
+			};
+			fail_to_COM1: port FailCOM1 -> COM1.Fail {
+				Timing => immediate;
+			};
+			panel_to_MON1: port Panel -> MON1.Panel {
+				Timing => immediate;
+			};
+			MON1_to_MON2: port MON1.Sync_To -> MON2.Sync_From {
+				Timing => immediate;
+			};
+			MON2_to_MON1: port MON2.Sync_To -> MON1.Sync_From {
+				Timing => immediate;
+			};
+			Mon1_to_BSCU: port MON1.Status -> CH1 {
+				Timing => immediate;
+			};
+			pedal_to_MON1: port Pedal -> MON1.Pedal {
+				Timing => immediate;
+			};
+			fail_to_MON1: port FailMON1 -> MON1.Fail {
+				Timing => immediate;
+			};
+			panel_to_COM2: port Panel -> COM2.Panel {
+				Timing => immediate;
+			};
+			COM2_to_MON2: port COM2.CMD -> MON2.CMD_From_COM {
+				Timing => immediate;
+			};
+			pedal_to_COM2: port Pedal -> COM2.Pedal {
+				Timing => immediate;
+			};
+			fail_to_COM2: port FailCOM2 -> COM2.Fail {
+				Timing => immediate;
+			};
+			panel_to_MON2: port Panel -> MON2.Panel {
+				Timing => immediate;
+			};
+			Mon2_to_BSCU: port MON2.Status -> CH2 {
+				Timing => immediate;
+			};
+			pedal_to_MON2: port Pedal -> MON2.Pedal {
+				Timing => immediate;
+			};
+			fail_to_MON2: port FailMON2 -> MON2.Fail {
+				Timing => immediate;
+			};
+	end BSCU.BSCU_Impl;
+end BSCU;

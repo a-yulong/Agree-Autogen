@@ -1,0 +1,44 @@
+package gcas_single
+public
+	with base_types;
+	with gcas_nodes;
+	
+	system GCAS_singleton
+		features
+			altitude: in data port real;
+			timeToRecovery: out data port real;
+	annex agree {**
+	  guarantee "timeToRecovery constant": timeToRecovery = 3.7;
+
+	  guarantee "altitude above minimum after 3.7s":
+	    true -> true -> true -> true -> true -> true -> true -> true -> true -> true ->
+	    true -> true -> true -> true -> true -> true -> true -> true -> true -> true ->
+	    true -> true -> true -> true -> true -> true -> true -> true -> true -> true ->
+	    true -> true -> true -> true -> true -> true -> true ->
+	    (altitude > 200.0);
+
+	  guarantee "pull-up trend after 3.7s":
+	    true -> true -> true -> true -> true -> true -> true -> true -> true -> true ->
+	    true -> true -> true -> true -> true -> true -> true -> true -> true -> true ->
+	    true -> true -> true -> true -> true -> true -> true -> true -> true -> true ->
+	    true -> true -> true -> true -> true -> true -> true ->
+	    (altitude > pre(altitude));
+	**};
+	end GCAS_singleton;
+	
+	system implementation GCAS_singleton.impl
+	end GCAS_singleton.impl;
+	
+	
+	-- Type Aliases
+	
+	data int extends base_types::Integer
+	end int;
+	
+	data real extends base_types::Float
+	end real;
+	
+	data bool extends base_types::Boolean
+	end bool;
+	
+end gcas_single;

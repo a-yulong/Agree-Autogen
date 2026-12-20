@@ -1,0 +1,25 @@
+{
+  "purpose": "New synthetic interface fixture. Replies are human-prepared protocol examples, not LLM output or extraction ground truth.",
+  "requirement": "If the chamber pressure exceeds 41 and the latch is not locked, the controller shall inhibit ignition and illuminate the amber lamp.",
+  "human_expectation": "One guarantee: (pressure > 41 AND NOT latch_locked) implies (NOT ignition_enabled AND amber_lamp). Four syntax heads: exceeds, locked, inhibit, illuminate; no independent guarantees for these atoms.",
+  "target": "SafetyGuard",
+  "aadl": "package HybridDemo\npublic\nwith HybridTypes;\nsystem SafetyGuard\nfeatures\n pressure: in data port HybridTypes::Pressure;\n latch_locked: in data port HybridTypes::Flag;\n ignition_enabled: out data port HybridTypes::Flag;\n amber_lamp: out data port HybridTypes::Flag;\n opaque_value: in data port HybridTypes::UnknownData;\nend SafetyGuard;\nend HybridDemo;\n",
+  "references": [{"name": "HybridTypes.aadl", "content": "package HybridTypes\npublic\ndata Pressure\nproperties\n Data_Model::Data_Representation => Float;\nend Pressure;\ndata Flag\nproperties\n Data_Model::Data_Representation => Boolean;\nend Flag;\ndata UnknownData\nend UnknownData;\nend HybridTypes;\n"}],
+  "simulated_response": {
+    "items": [{
+      "id": "R1", "kind": "behavior_relation", "intent": "guarantee",
+      "text": "If pressure exceeds 41 and the latch is not locked, inhibit ignition and illuminate the amber lamp.",
+      "evidence": ["pressure", "latch_locked", "ignition_enabled", "amber_lamp"],
+      "atoms": [
+        {"id": "a1", "text": "pressure exceeds 41"},
+        {"id": "a2", "text": "latch_locked is true"},
+        {"id": "a3", "text": "ignition_enabled is false"},
+        {"id": "a4", "text": "amber_lamp is true"}
+      ],
+      "logic": {"op": "implies", "args": [
+        {"op": "and", "args": [{"atom": "a1"}, {"op": "not", "args": [{"atom": "a2"}]}]},
+        {"op": "and", "args": [{"atom": "a3"}, {"atom": "a4"}]}
+      ]}
+    }]
+  }
+}

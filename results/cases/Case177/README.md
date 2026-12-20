@@ -1,0 +1,27 @@
+# Case177
+
+[Results](../../README.md) · [Case index](../README.md) · [Previous](../Case176/) · [Next](../Case178/)
+
+[Requirement](requirement.txt) · [Input AADL](input.txt)
+
+> The door_handler component shall assert ecam_info whenever in_flight is true. If in_flight is false, this requirement imposes no additional condition on ecam_info.
+
+Select a configuration to open its output. Errors are shown from the first to the last validation check.
+
+| Configuration | Outcome | Errors | Repairs | Seconds | Tokens | Score |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Qwen3-Coder · Full (3/3/3)](full.txt) | Pass | 0 → 0 | 0 | 139.58 | 8,976 | 4.825 |
+| [Qwen3-Coder · Direct](direct.txt) | Failed validation | 15 → 15 | 0 | 64.85 | 7,093 | 4.475 |
+| [Codestral-2508 · Full](codestral.txt) | Pass after repair | 1 → 0 | 2 | 216.52 | 28,940 | 5.000 |
+| [Llama-3.1-70B-Instruct · Full](llama.txt) | Pass | 0 → 0 | 0 | 208.26 | 9,407 | 5.000 |
+| Gemma-3-27B-IT · Full | Stage error | — | — | 78.41 | 8,416 | 3.200 |
+| [GPT-5.4 · Full](gpt.txt) | Pass | 0 → 0 | 0 | 156.08 | 45,986 | 5.000 |
+| [Retrieval depth 1/1/1](k1.txt) | Pass | 0 → 0 | 0 | 138.47 | 8,166 | — |
+| [Retrieval depth 5/5/5](k5.txt) | Pass | 0 → 0 | 0 | 159.52 | 9,837 | — |
+| [Retrieval depth 7/7/7](k7.txt) | Pass | 0 → 0 | 0 | 134.85 | 10,590 | — |
+| [Without model analysis](no_model.txt) | Pass | 0 → 0 | 0 | 105.59 | 7,230 | — |
+| [Without requirement analysis](no_requirement.txt) | Pass | 0 → 0 | 0 | 111.46 | 7,837 | — |
+| [Without either analysis agent](no_dual.txt) | Pass | 0 → 0 | 0 | 97.96 | 5,899 | — |
+| [Without retrieval summaries](raw_rag.txt) | Pass | 0 → 0 | 0 | 99.76 | 6,917 | — |
+| [Without agent strategy guidance](no_guidance.txt) | Pass | 0 → 0 | 0 | 94.06 | 7,722 | — |
+| [Full AADL context](full_context.txt) | Pass | 0 → 0 | 0 | 194.22 | 22,846 | — |

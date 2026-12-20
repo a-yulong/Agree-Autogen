@@ -1,0 +1,482 @@
+package agree_kexp_range_monitor
+public
+  with Base_Types;
+
+  data real extends Base_Types::Float
+  end real;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system RangeMonitorExample
+    features
+      value_in : in data port real;
+      safe_flag : out data port bool;
+    annex agree {**
+      const lower_limit : real = 0.0;
+      const upper_limit : real = 100.0;
+
+      eq value_in_range : bool = value_in >= lower_limit and value_in <= upper_limit;
+
+      assume "input value is finite within broad engineering bounds":
+        value_in > -1000000.0 and value_in < 1000000.0;
+
+      guarantee "safe flag follows the declared numeric range":
+        safe_flag = value_in_range;
+    **};
+  end RangeMonitorExample;
+
+  system implementation RangeMonitorExample.impl
+  end RangeMonitorExample.impl;
+
+end agree_kexp_range_monitor;
+
+
+package agree_kexp_recurrence
+public
+  with Base_Types;
+
+  data real extends Base_Types::Float
+  end real;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system RecurrenceExample
+    features
+      enable_step : in data port bool;
+      state_out : out data port real;
+    annex agree {**
+      const step_size : real = 0.5;
+
+      eq state_value : real =
+        0.0 -> if enable_step then pre(state_value) + step_size
+        else pre(state_value);
+
+      guarantee "state output follows the recurrent state":
+        state_out = state_value;
+    **};
+  end RecurrenceExample;
+
+  system implementation RecurrenceExample.impl
+  end RecurrenceExample.impl;
+
+end agree_kexp_recurrence;
+
+
+package agree_kexp_conditional_selection
+public
+  with Base_Types;
+
+  data int extends Base_Types::Integer
+  end int;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system ConditionalSelectionExample
+    features
+      select_first : in data port bool;
+      input_a : in data port int;
+      input_b : in data port int;
+      selected_value : out data port int;
+    annex agree {**
+      eq chosen_value : int = if select_first then input_a else input_b;
+
+      guarantee "selected output follows the selector":
+        selected_value = chosen_value;
+    **};
+  end ConditionalSelectionExample;
+
+  system implementation ConditionalSelectionExample.impl
+  end ConditionalSelectionExample.impl;
+
+end agree_kexp_conditional_selection;
+
+
+package agree_kexp_boolean_logic
+public
+  with Base_Types;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system BooleanLogicExample
+    features
+      condition_a : in data port bool;
+      condition_b : in data port bool;
+      condition_c : in data port bool;
+      decision : out data port bool;
+    annex agree {**
+      eq two_conditions_hold : bool =
+        (condition_a and condition_b)
+        or (condition_a and condition_c)
+        or (condition_b and condition_c);
+
+      guarantee "decision requires at least two active conditions":
+        decision = two_conditions_hold;
+    **};
+  end BooleanLogicExample;
+
+  system implementation BooleanLogicExample.impl
+  end BooleanLogicExample.impl;
+
+end agree_kexp_boolean_logic;
+
+
+package agree_kexp_output_envelope
+public
+  with Base_Types;
+
+  data real extends Base_Types::Float
+  end real;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system OutputEnvelopeExample
+    features
+      raw_input : in data port real;
+      bounded_output : out data port real;
+      was_limited : out data port bool;
+    annex agree {**
+      const min_output : real = -1.0;
+      const max_output : real = 1.0;
+
+      eq clamped_output : real =
+        if raw_input < min_output then min_output
+        else if raw_input > max_output then max_output
+        else raw_input;
+      eq limit_applied : bool = raw_input < min_output or raw_input > max_output;
+
+      guarantee "bounded output remains within the envelope":
+        bounded_output >= min_output and bounded_output <= max_output;
+      guarantee "bounded output equals the clamped value":
+        bounded_output = clamped_output;
+      guarantee "limit flag records whether clamping was required":
+        was_limited = limit_applied;
+    **};
+  end OutputEnvelopeExample;
+
+  system implementation OutputEnvelopeExample.impl
+  end OutputEnvelopeExample.impl;
+
+end agree_kexp_output_envelope;
+
+
+package agree_kexp_integrated_pattern
+public
+  with Base_Types;
+
+  data int extends Base_Types::Integer
+  end int;
+
+  data real extends Base_Types::Float
+  end real;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system RangeMonitorExample
+    features
+      value_in : in data port real;
+      safe_flag : out data port bool;
+    annex agree {**
+      const lower_limit : real = 0.0;
+      const upper_limit : real = 100.0;
+
+      eq value_in_range : bool = value_in >= lower_limit and value_in <= upper_limit;
+
+      guarantee "safe flag follows the declared numeric range":
+        safe_flag = value_in_range;
+    **};
+  end RangeMonitorExample;
+
+  system implementation RangeMonitorExample.impl
+  end RangeMonitorExample.impl;
+
+  system ConditionalSelectionExample
+    features
+      select_first : in data port bool;
+      input_a : in data port int;
+      input_b : in data port int;
+      selected_value : out data port int;
+    annex agree {**
+      eq chosen_value : int = if select_first then input_a else input_b;
+
+      guarantee "selected output follows the selector":
+        selected_value = chosen_value;
+    **};
+  end ConditionalSelectionExample;
+
+  system implementation ConditionalSelectionExample.impl
+  end ConditionalSelectionExample.impl;
+
+  system IntegratedPatternExample
+    features
+      source_value : in data port real;
+      selector : in data port bool;
+      input_left : in data port int;
+      input_right : in data port int;
+      final_safe_flag : out data port bool;
+      final_selected_value : out data port int;
+  end IntegratedPatternExample;
+
+  system implementation IntegratedPatternExample.impl
+    subcomponents
+      monitor : system RangeMonitorExample.impl;
+      chooser : system ConditionalSelectionExample.impl;
+    connections
+      c1 : port source_value -> monitor.value_in;
+      c2 : port monitor.safe_flag -> final_safe_flag;
+      c3 : port selector -> chooser.select_first;
+      c4 : port input_left -> chooser.input_a;
+      c5 : port input_right -> chooser.input_b;
+      c6 : port chooser.selected_value -> final_selected_value;
+  end IntegratedPatternExample.impl;
+
+end agree_kexp_integrated_pattern;
+
+
+package agree_kexp_counter_threshold
+public
+  with Base_Types;
+
+  data int extends Base_Types::Integer
+  end int;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system CounterThresholdExample
+    features
+      reset_counter : in data port bool;
+      increment_counter : in data port bool;
+      threshold_reached : out data port bool;
+    annex agree {**
+      const threshold_value : int = 4;
+
+      eq counter : int =
+        0 -> if reset_counter then 0
+        else if increment_counter then pre(counter) + 1
+        else pre(counter);
+
+      guarantee "threshold flag follows counter threshold":
+        threshold_reached = (counter >= threshold_value);
+    **};
+  end CounterThresholdExample;
+
+  system implementation CounterThresholdExample.impl
+  end CounterThresholdExample.impl;
+
+end agree_kexp_counter_threshold;
+
+
+package agree_kexp_mode_transition
+public
+  with Base_Types;
+
+  data int extends Base_Types::Integer
+  end int;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system ModeTransitionExample
+    features
+      reset_mode : in data port bool;
+      advance_mode : in data port bool;
+      mode_out : out data port int;
+    annex agree {**
+      const mode_zero : int = 0;
+      const mode_one : int = 1;
+      const mode_two : int = 2;
+
+      eq mode : int =
+        mode_zero -> if reset_mode then mode_zero
+        else if advance_mode and pre(mode) = mode_zero then mode_one
+        else if advance_mode and pre(mode) = mode_one then mode_two
+        else pre(mode);
+
+      guarantee "mode output mirrors internal mode":
+        mode_out = mode;
+      guarantee "mode remains in the declared range":
+        mode >= mode_zero and mode <= mode_two;
+    **};
+  end ModeTransitionExample;
+
+  system implementation ModeTransitionExample.impl
+  end ModeTransitionExample.impl;
+
+end agree_kexp_mode_transition;
+
+
+package agree_kexp_input_validity
+public
+  with Base_Types;
+
+  data real extends Base_Types::Float
+  end real;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system InputValidityExample
+    features
+      numeric_input : in data port real;
+      boolean_input : in data port bool;
+      valid_output : out data port bool;
+    annex agree {**
+      const valid_min : real = -50.0;
+      const valid_max : real = 50.0;
+
+      eq numeric_valid : bool = numeric_input >= valid_min and numeric_input <= valid_max;
+      eq boolean_valid : bool = boolean_input = true or boolean_input = false;
+
+      guarantee "valid output is true only for valid numeric and boolean inputs":
+        valid_output = (numeric_valid and boolean_valid);
+    **};
+  end InputValidityExample;
+
+  system implementation InputValidityExample.impl
+  end InputValidityExample.impl;
+
+end agree_kexp_input_validity;
+
+
+package agree_kexp_pairwise_consistency
+public
+  with Base_Types;
+
+  data int extends Base_Types::Integer
+  end int;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system PairwiseConsistencyExample
+    features
+      primary_value : in data port int;
+      secondary_value : in data port int;
+      difference_ok : out data port bool;
+    annex agree {**
+      const max_difference : int = 10;
+
+      eq difference_nonnegative : int =
+        if primary_value >= secondary_value then primary_value - secondary_value
+        else secondary_value - primary_value;
+
+      guarantee "difference flag follows the allowed difference":
+        difference_ok = (difference_nonnegative <= max_difference);
+    **};
+  end PairwiseConsistencyExample;
+
+  system implementation PairwiseConsistencyExample.impl
+  end PairwiseConsistencyExample.impl;
+
+end agree_kexp_pairwise_consistency;
+
+
+package agree_kexp_history_comparison
+public
+  with Base_Types;
+
+  data real extends Base_Types::Float
+  end real;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system HistoryComparisonExample
+    features
+      observed_value : in data port real;
+      nondecreasing : out data port bool;
+    annex agree {**
+      eq initialized : bool = false -> true;
+
+      guarantee "history comparison is skipped at initialization":
+        not initialized => nondecreasing;
+      guarantee "after initialization observed value is nondecreasing":
+        initialized => nondecreasing = (observed_value >= pre(observed_value));
+    **};
+  end HistoryComparisonExample;
+
+  system implementation HistoryComparisonExample.impl
+  end HistoryComparisonExample.impl;
+
+end agree_kexp_history_comparison;
+
+
+package agree_kexp_combined_pattern
+public
+  with Base_Types;
+
+  data int extends Base_Types::Integer
+  end int;
+
+  data bool extends Base_Types::Boolean
+  end bool;
+
+  system CounterThresholdExample
+    features
+      reset_counter : in data port bool;
+      increment_counter : in data port bool;
+      threshold_reached : out data port bool;
+    annex agree {**
+      const threshold_value : int = 4;
+
+      eq counter : int =
+        0 -> if reset_counter then 0
+        else if increment_counter then pre(counter) + 1
+        else pre(counter);
+
+      guarantee "threshold flag follows counter threshold":
+        threshold_reached = (counter >= threshold_value);
+    **};
+  end CounterThresholdExample;
+
+  system implementation CounterThresholdExample.impl
+  end CounterThresholdExample.impl;
+
+  system PairwiseConsistencyExample
+    features
+      primary_value : in data port int;
+      secondary_value : in data port int;
+      difference_ok : out data port bool;
+    annex agree {**
+      const max_difference : int = 10;
+
+      eq difference_nonnegative : int =
+        if primary_value >= secondary_value then primary_value - secondary_value
+        else secondary_value - primary_value;
+
+      guarantee "difference flag follows the allowed difference":
+        difference_ok = (difference_nonnegative <= max_difference);
+    **};
+  end PairwiseConsistencyExample;
+
+  system implementation PairwiseConsistencyExample.impl
+  end PairwiseConsistencyExample.impl;
+
+  system CombinedPatternExample
+    features
+      reset : in data port bool;
+      step : in data port bool;
+      value_a : in data port int;
+      value_b : in data port int;
+      status : out data port bool;
+  end CombinedPatternExample;
+
+  system implementation CombinedPatternExample.impl
+    subcomponents
+      counter_part : system CounterThresholdExample.impl;
+      consistency_part : system PairwiseConsistencyExample.impl;
+    connections
+      c1 : port reset -> counter_part.reset_counter;
+      c2 : port step -> counter_part.increment_counter;
+      c3 : port value_a -> consistency_part.primary_value;
+      c4 : port value_b -> consistency_part.secondary_value;
+      c5 : port consistency_part.difference_ok -> status;
+  end CombinedPatternExample.impl;
+
+end agree_kexp_combined_pattern;

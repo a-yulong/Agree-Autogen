@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agree-autogen"
+version = "0.1.0"
+description = "A multi-agent framework for generating fused AADL+AGREE artifacts from natural-language requirements and AADL architectures."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Yulong Zhang" }
+]
+dependencies = [
+  "sentence-transformers>=2.7.0",
+  "tiktoken>=0.7.0",
+  "numpy>=1.23",
+  "pywin32>=306; platform_system == 'Windows'",
+  "psutil>=5.9; platform_system == 'Windows'",
+]
+
+keywords = ["AADL", "AGREE", "formal methods", "requirements", "LLM", "verification"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+nlp = ["stanza==1.11.0; python_version >= '3.10' and python_version < '3.16'", "torch==2.9.0; python_version >= '3.10' and python_version < '3.16'"]
+test = ["pytest>=8.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/a-yulong/Agree-Autogen"
+Repository = "https://github.com/a-yulong/Agree-Autogen"
+Issues = "https://github.com/a-yulong/Agree-Autogen/issues"
+
+[tool.setuptools]
+py-modules = ["experiment_recorder"]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
